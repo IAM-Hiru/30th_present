@@ -1,0 +1,7 @@
+Place your birthday background song here and name it:
+birthday-music.mp3
+
+Full path:
+assets/audio/birthday-music.mp3
+
+If no file is present yet, the website handles it gracefully and offers a built-in magical music-box chime option when you toggle Music ON!

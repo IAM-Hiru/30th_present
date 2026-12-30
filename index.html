@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE BIRTHDAY QUEST — A Journey Made With Love</title>
+  <meta name="description" content="An interactive magical birthday adventure website crafted with love." />
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+
+  <!-- Google Fonts: Cinzel Decorative, Great Vibes, Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css?v=8" />
+</head>
+<body>
+  <!-- Magical Layered Atmosphere -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="nebula nebula-1"></div>
+    <div class="nebula nebula-2"></div>
+    <div class="nebula nebula-3"></div>
+  </div>
+  <canvas id="starfield-canvas" aria-hidden="true"></canvas>
+  <div id="floating-elements" class="floating-elements" aria-hidden="true"></div>
+  <canvas id="celebration-canvas" aria-hidden="true"></canvas>
+
+  <!-- Hidden Audio Element (no preload to prevent unnecessary requests before interaction) -->
+  <audio id="bg-music" preload="none" loop></audio>
+
+  <!-- Persistent Top Navigation & Music HUD -->
+  <header id="top-hud" class="top-hud is-welcome-mode" role="banner">
+    <div class="hud-left">
+      <button
+        id="btn-back-start"
+        class="hud-round-btn hidden"
+        type="button"
+        aria-label="Go to Welcome Start Screen"
+        title="Back to Start Screen"
+      >
+        <span aria-hidden="true">🏠</span>
+      </button>
+      <button
+        id="btn-back-map"
+        class="hud-btn hud-btn-ghost hidden"
+        type="button"
+        aria-label="Return to Adventure Map"
+      >
+        <span aria-hidden="true">←</span>
+        <span>Adventure Map</span>
+      </button>
+      <div id="hud-brand" class="hud-brand hidden">
+        <img src="assets/icons/crown.svg" alt="" class="hud-brand-icon" />
+        <span class="hud-brand-title">The Birthday Quest</span>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div id="hud-progress-pill" class="hud-pill hidden" aria-live="polite">
+        <span class="pill-star" aria-hidden="true">✦</span>
+        <span id="hud-progress-text">0 / 7 Completed</span>
+      </div>
+
+      <!-- Persistent Music Control Bar -->
+      <div class="music-widget" role="group" aria-label="Background Music Controls">
+        <button
+          id="btn-music-toggle"
+          class="music-toggle-btn"
+          type="button"
+          aria-pressed="false"
+          aria-label="Turn background music on or off"
+        >
+          <span class="music-bars" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <span id="music-status-label">Music: OFF</span>
+        </button>
+
+        <button
+          id="btn-music-playpause"
+          class="hud-icon-btn hidden"
+          type="button"
+          aria-label="Pause or resume music"
+          title="Play / Pause"
+        >
+          <span id="music-playpause-icon" aria-hidden="true">⏸</span>
+        </button>
+
+        <label class="volume-wrap" aria-label="Music volume">
+          <span class="volume-icon" aria-hidden="true">🔊</span>
+          <input
+            id="music-volume"
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            value="0.6"
+            aria-label="Adjust music volume"
+          />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Region -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Smooth Screen Transition Veil -->
+  <div id="transition-veil" class="transition-veil" aria-hidden="true"></div>
+
+  <!-- =====================================================
+       MAIN APPLICATION VIEWS
+       ===================================================== -->
+  <main id="app-main" class="app-main">
+    <!-- =====================================
+         SCREEN 0: CINEMATIC WELCOME SCREEN
+         ===================================== -->
+    <section id="view-welcome" class="view view-active" aria-labelledby="welcome-title">
+      <div class="welcome-card glass-card">
+        <div class="welcome-crest" aria-hidden="true">
+          <img src="assets/icons/crown.svg" alt="" class="crest-crown" />
+          <div class="crest-glow"></div>
+        </div>
+
+        <p class="eyebrow-badge">
+          <span class="sparkle-dot" aria-hidden="true">✦</span>
+          <span data-birthday-date>December 30, 2026</span>
+          <span class="sparkle-dot" aria-hidden="true">✦</span>
+        </p>
+
+        <h1 id="welcome-title" class="welcome-title">THE BIRTHDAY QUEST</h1>
+        <p class="welcome-subtitle">A Journey Made With Love</p>
+
+        <div class="sister-spotlight">
+          <span class="spotlight-label">Dedicated To My Beloved Sister</span>
+          <div class="spotlight-name" data-sister-name>BHANU MAJJI</div>
+        </div>
+
+        <p class="welcome-desc">
+          Seven enchanted chapters of memories, puzzles, riddles, and heartfelt surprises await you.
+          Unlock each chapter one by one to reach your grand birthday celebration.
+        </p>
+
+        <div class="welcome-actions">
+          <button id="btn-start-journey" class="btn btn-primary btn-xl" type="button">
+            <span>START YOUR JOURNEY</span>
+            <span class="btn-arrow" aria-hidden="true">✨</span>
+          </button>
+
+          <button id="btn-welcome-music" class="btn btn-glass" type="button" aria-pressed="false">
+            <span aria-hidden="true">🎵</span>
+            <span id="welcome-music-label">Music: OFF (Tap to Enable)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         SCREEN 1: LEVEL SELECTION MAP
+         ===================================== -->
+    <section id="view-map" class="view hidden" aria-labelledby="map-heading">
+      <div class="container">
+        <div class="map-hero glass-card">
+          <div class="map-hero-info">
+            <span class="eyebrow-pill">Adventure Map • <span data-birthday-date>December 30, 2026</span></span>
+            <h2 id="map-heading" class="section-title">
+              <span class="highlight-sister-name" data-sister-name>BHANU MAJJI</span>'s Enchanted Quest
+            </h2>
+            <p class="section-subtitle">
+              Complete each chapter in order to unlock the next magical destination on the path.
+            </p>
+          </div>
+
+          <div class="map-progress-panel">
+            <div class="progress-stats">
+              <span class="progress-label">Quest Progress</span>
+              <span id="map-completed-count" class="progress-count">0 / 7 Chapters Completed</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" id="map-progress-bar-wrap">
+              <div id="map-progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="map-actions">
+              <button id="btn-continue-journey" class="btn btn-primary" type="button">
+                <span>Continue Journey</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <button id="btn-reset-progress" class="btn btn-danger-outline" type="button">
+                <span>Reset Progress</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Enchanted Winding Path Grid -->
+        <div id="levels-map-grid" class="levels-path" role="list" aria-label="Quest Levels"></div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         LEVEL 1: OUR BEAUTIFUL MEMORIES
+         ===================================== -->
+    <section id="view-level-1" class="view hidden" aria-labelledby="l1-heading">
+      <div class="container">
+        <div class="level-header glass-card">
+          <div class="level-badge">Level 1 of 7 • Memory Gallery</div>
+          <h2 id="l1-heading" class="level-title">Our Beautiful Memories</h2>
+          <p class="level-desc">
+            Every photograph holds a piece of our laughter, warmth, and shared magic.
+            Click any memory to view it up close, or sit back and enjoy the slideshow.
+          </p>
+          <div class="level-toolbar">
+            <div class="toolbar-stat">
+              <span aria-hidden="true">📸</span>
+              <span id="l1-viewed-count">Explored: 0 / 18 Memories</span>
+            </div>
+            <div class="toolbar-buttons">
+              <button id="btn-l1-slideshow" class="btn btn-secondary" type="button">
+                <span aria-hidden="true">▶</span>
+                <span>Watch Slideshow</span>
+              </button>
+              <button id="btn-complete-l1" class="btn btn-primary" type="button">
+                <span>Complete Level</span>
+                <span aria-hidden="true">✓</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="gallery-grid" class="gallery-grid" aria-label="18 Memory Photos"></div>
+
+        <div class="level-footer-cta glass-card">
+          <p>Finished admiring our favorite moments together?</p>
+          <button id="btn-complete-l1-bottom" class="btn btn-primary btn-lg" type="button">
+            <span>Complete Level 1 &amp; Unlock Level 2</span>
+            <span aria-hidden="true">✨</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         LEVEL 2: MEMORY JIGSAW PUZZLE
+         ===================================== -->
+    <section id="view-level-2" class="view hidden" aria-labelledby="l2-heading">
+      <div class="container">
+        <div class="level-header glass-card">
+          <div class="level-badge">Level 2 of 7 • Puzzle Challenge</div>
+          <h2 id="l2-heading" class="level-title">Memory Jigsaw Puzzle</h2>
+          <p class="level-desc">
+            Piece our memory back together! Drag and drop tiles—or tap any two tiles—to swap them into their rightful places.
+          </p>
+        </div>
+
+        <div class="puzzle-layout">
+          <div class="puzzle-controls-card glass-card">
+            <div class="control-group">
+              <label for="puzzle-photo-select" class="control-label">Choose Memory Photo</label>
+              <select id="puzzle-photo-select" class="magical-select"></select>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Difficulty Mode</span>
+              <div class="difficulty-pills" role="group" aria-label="Puzzle Difficulty">
+                <button class="diff-btn active" type="button" data-grid="3">Easy (3×3)</button>
+                <button class="diff-btn" type="button" data-grid="4">Medium (4×4)</button>
+                <button class="diff-btn" type="button" data-grid="5">Hard (5×5)</button>
+              </div>
+            </div>
+
+            <div class="puzzle-stats-grid">
+              <div class="stat-box">
+                <span class="stat-label">Moves</span>
+                <span id="puzzle-moves" class="stat-value">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Matched</span>
+                <span id="puzzle-matched" class="stat-value">0 / 9</span>
+              </div>
+            </div>
+
+            <div class="puzzle-action-stack">
+              <button id="btn-puzzle-restart" class="btn btn-secondary" type="button">
+                <span aria-hidden="true">↻</span>
+                <span>Restart Puzzle</span>
+              </button>
+              <button id="btn-puzzle-preview" class="btn btn-glass" type="button" aria-pressed="false">
+                <span aria-hidden="true">👁</span>
+                <span>Show Reference</span>
+              </button>
+            </div>
+
+            <div id="puzzle-reference-box" class="puzzle-reference hidden">
+              <p class="ref-caption">Reference Image</p>
+              <img id="puzzle-reference-img" src="" alt="Puzzle reference memory" />
+            </div>
+          </div>
+
+          <div class="puzzle-board-card glass-card">
+            <div id="puzzle-board" class="puzzle-board" aria-label="Jigsaw Puzzle Board"></div>
+
+            <div id="puzzle-win-banner" class="win-banner hidden" role="status">
+              <div class="win-icon" aria-hidden="true">🎉</div>
+              <h3>Magnificent! Memory Restored!</h3>
+              <p id="puzzle-win-stats">You completed the puzzle in 0 moves.</p>
+              <button id="btn-puzzle-next" class="btn btn-primary" type="button">
+                <span>Continue to Level 3</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         LEVEL 3: HOW WELL DO YOU KNOW ME?
+         ===================================== -->
+    <section id="view-level-3" class="view hidden" aria-labelledby="l3-heading">
+      <div class="container container-narrow">
+        <div class="level-header glass-card">
+          <div class="level-badge">Level 3 of 7 • Sisterhood Quiz</div>
+          <h2 id="l3-heading" class="level-title">How Well Do You Know Me?</h2>
+          <p class="level-desc">
+            A playful journey through our inside jokes, favorite things, and bond. Let's see how high you score!
+          </p>
+        </div>
+
+        <div id="quiz-card" class="quiz-card glass-card">
+          <div class="quiz-topbar">
+            <span id="quiz-progress-text" class="quiz-step-pill">Question 1 of 8</span>
+            <span id="quiz-score-pill" class="quiz-score-pill">Score: 0</span>
+          </div>
+          <div class="progress-track progress-track-sm">
+            <div id="quiz-progress-fill" class="progress-fill" style="width: 12.5%"></div>
+          </div>
+
+          <h3 id="quiz-question-text" class="quiz-question"></h3>
+          <div id="quiz-options" class="quiz-options" role="radiogroup" aria-labelledby="quiz-question-text"></div>
+
+          <div id="quiz-feedback" class="quiz-feedback hidden" role="status"></div>
+
+          <div class="quiz-nav">
+            <button id="btn-quiz-prev" class="btn btn-glass" type="button" disabled>
+              <span aria-hidden="true">←</span>
+              <span>Previous</span>
+            </button>
+            <button id="btn-quiz-next" class="btn btn-primary" type="button" disabled>
+              <span>Next Question</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="quiz-results-card" class="quiz-results-card glass-card hidden">
+          <div class="results-crown" aria-hidden="true">👑</div>
+          <h3 id="quiz-result-title" class="results-title">Quiz Complete!</h3>
+          <div class="results-score-ring">
+            <span id="quiz-final-score">0 / 8</span>
+          </div>
+          <p id="quiz-result-badge" class="results-badge"></p>
+          <div id="quiz-emotional-message" class="emotional-note"></div>
+          <div class="results-actions">
+            <button id="btn-quiz-retake" class="btn btn-glass" type="button">Retake Quiz</button>
+            <button id="btn-complete-l3" class="btn btn-primary" type="button">
+              <span>Complete Level &amp; Unlock Level 4</span>
+              <span aria-hidden="true">✨</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         LEVEL 4: THE SECRET TREASURE HUNT
+         ===================================== -->
+    <section id="view-level-4" class="view hidden" aria-labelledby="l4-heading">
+      <div class="container container-narrow">
+        <div class="level-header glass-card">
+          <div class="level-badge">Level 4 of 7 • Enchanted Riddles</div>
+          <h2 id="l4-heading" class="level-title">The Secret Treasure Hunt</h2>
+          <p class="level-desc">
+            Solve all five mystical clues to break the enchanted seal and open the birthday treasure chest.
+          </p>
+        </div>
+
+        <div class="treasure-stage glass-card">
+          <!-- Animated CSS/SVG Treasure Chest -->
+          <div class="chest-wrapper">
+            <div id="treasure-chest" class="treasure-chest" aria-hidden="true">
+              <div class="chest-glow"></div>
+              <div class="chest-lid">
+                <div class="chest-band"></div>
+                <div class="chest-clasp">✦</div>
+              </div>
+              <div class="chest-base">
+                <div class="chest-band"></div>
+                <div class="chest-keyhole">🔒</div>
+              </div>
+              <div class="chest-sparkles">✨ 💖 🌟 💎 ✨</div>
+            </div>
+            <div id="treasure-dots" class="clue-dots" aria-label="Clue Progress"></div>
+          </div>
+
+          <!-- Active Clue Panel -->
+          <div id="treasure-clue-panel" class="treasure-clue-panel">
+            <div class="clue-badge" id="clue-number-badge">Clue 1 of 5</div>
+            <h3 id="clue-title" class="clue-title"></h3>
+            <p id="clue-prompt" class="clue-prompt"></p>
+
+            <form id="treasure-form" class="treasure-form" novalidate>
+              <label for="treasure-answer-input" class="sr-only">Your Answer</label>
+              <input
+                id="treasure-answer-input"
+                type="text"
+                class="magical-input"
+                placeholder="Type your answer here..."
+                autocomplete="off"
+              />
+              <button type="submit" class="btn btn-primary">
+                <span>Unlock</span>
+                <span aria-hidden="true">🗝️</span>
+              </button>
+            </form>
+
+            <div class="clue-helpers">
+              <button id="btn-treasure-hint" class="btn btn-glass btn-sm" type="button">
+                <span aria-hidden="true">💡</span>
+                <span>Need a Hint?</span>
+              </button>
+            </div>
+
+            <div id="treasure-hint-box" class="hint-box hidden"></div>
+            <div id="treasure-feedback" class="treasure-feedback hidden" role="status"></div>
+          </div>
+
+          <!-- Final Treasure Reveal -->
+          <div id="treasure-reveal-panel" class="treasure-reveal-panel hidden">
+            <h3>✨ The Treasure Chest Is Open! ✨</h3>
+            <div id="treasure-secret-message" class="emotional-note"></div>
+            <button id="btn-complete-l4" class="btn btn-primary btn-lg" type="button">
+              <span>Claim Treasure &amp; Unlock Level 5</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         LEVEL 5: OUR SPECIAL MOMENTS
+         ===================================== -->
+    <section id="view-level-5" class="view hidden" aria-labelledby="l5-heading">
+      <div class="container">
+        <div class="level-header glass-card">
+          <div class="level-badge">Level 5 of 7 • Memory Timeline</div>
+          <h2 id="l5-heading" class="level-title">Our Special Moments</h2>
+          <p class="level-desc">
+            Walk down our glowing memory lane—each chapter a heartbeat, each smile a timeless treasure.
+          </p>
+        </div>
+
+        <div class="moments-layout">
+          <!-- Slideshow Stage -->
+          <div class="moments-slideshow-card glass-card">
+            <div class="slideshow-frame">
+              <div id="moments-media-wrap" class="moments-media-wrap"></div>
+              <div class="moments-hearts-overlay" aria-hidden="true">
+                <span>💖</span><span>✨</span><span>💜</span><span>🌸</span>
+              </div>
+              <div class="slideshow-caption-bar">
+                <span id="moments-date-tag" class="moment-tag">Chapter</span>
+                <h3 id="moments-title" class="moment-title"></h3>
+                <p id="moments-caption" class="moment-caption"></p>
+              </div>
+            </div>
+
+            <div class="slideshow-controls">
+              <button id="btn-moments-prev" class="btn btn-glass" type="button" aria-label="Previous moment">
+                <span aria-hidden="true">←</span>
+                <span>Previous</span>
+              </button>
+              <button id="btn-moments-playpause" class="btn btn-secondary" type="button" aria-pressed="true">
+                <span id="moments-play-icon" aria-hidden="true">⏸</span>
+                <span id="moments-play-label">Pause Slideshow</span>
+              </button>
+              <button id="btn-moments-next" class="btn btn-glass" type="button" aria-label="Next moment">
+                <span>Next</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+            <div id="moments-dots" class="moments-dots" aria-label="Slideshow Indicators"></div>
+          </div>
+
+          <!-- Memory Timeline -->
+          <div class="moments-timeline-card glass-card">
+            <h3 class="timeline-heading">Memory Timeline</h3>
+            <div id="moments-timeline" class="timeline-list" role="list"></div>
+          </div>
+        </div>
+
+        <div class="level-footer-cta glass-card">
+          <p>Ready to unlock the secret vault in Chapter 6?</p>
+          <button id="btn-complete-l5" class="btn btn-primary btn-lg" type="button">
+            <span>Complete Level 5 &amp; Unlock Level 6</span>
+            <span aria-hidden="true">✨</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         LEVEL 6: THE SECRET MESSAGE
+         ===================================== -->
+    <section id="view-level-6" class="view hidden" aria-labelledby="l6-heading">
+      <div class="container container-narrow">
+        <div class="level-header glass-card">
+          <div class="level-badge">Level 6 of 7 • Secret Vault</div>
+          <h2 id="l6-heading" class="level-title">The Secret Message</h2>
+          <p class="level-desc">
+            Only the magic birthday code can unlock the vault guarding this personal message from my heart.
+          </p>
+        </div>
+
+        <div class="vault-card glass-card">
+          <div id="vault-locked-view" class="vault-locked-view">
+            <div class="vault-orb" aria-hidden="true">
+              <span class="vault-lock-icon">🔐</span>
+            </div>
+            <h3>Enter the Secret Code</h3>
+            <p class="vault-hint-note">
+              Psst... Think of Love + Your Special Day (Default code: <code>LOVE30</code>)
+            </p>
+
+            <form id="secret-code-form" class="secret-code-form" novalidate>
+              <div class="password-input-wrap">
+                <label for="secret-code-input" class="sr-only">Secret Code</label>
+                <input
+                  id="secret-code-input"
+                  type="password"
+                  class="magical-input magical-input-glow"
+                  placeholder="Enter magic code..."
+                  autocomplete="off"
+                />
+                <button
+                  id="btn-toggle-code-visibility"
+                  type="button"
+                  class="visibility-btn"
+                  aria-label="Show or hide code"
+                  title="Show/Hide"
+                >
+                  👁
+                </button>
+              </div>
+              <button type="submit" class="btn btn-primary btn-lg">
+                <span>Unlock Secret Message</span>
+                <span aria-hidden="true">✨</span>
+              </button>
+            </form>
+
+            <div id="secret-code-error" class="code-error hidden" role="alert"></div>
+          </div>
+
+          <div id="vault-unlocked-view" class="vault-unlocked-view hidden">
+            <div class="unlocked-emblem" aria-hidden="true">💌</div>
+            <h3>Vault Unlocked With Love</h3>
+            <div id="secret-message-body" class="emotional-note"></div>
+            <button id="btn-complete-l6" class="btn btn-primary btn-lg" type="button">
+              <span>Enter The Grand Birthday Finale</span>
+              <span aria-hidden="true">🎆</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         LEVEL 7: THE GRAND BIRTHDAY FINALE
+         ===================================== -->
+    <section id="view-level-7" class="view hidden" aria-labelledby="l7-heading">
+      <div class="container">
+        <!-- A. Birthday Greeting -->
+        <div class="finale-hero glass-card">
+          <div class="finale-butterflies" aria-hidden="true">
+            <img src="assets/icons/butterfly.svg" alt="" class="finale-bf bf-left" />
+            <img src="assets/icons/butterfly.svg" alt="" class="finale-bf bf-right" />
+          </div>
+          <p class="eyebrow-badge">
+            <span aria-hidden="true">✦</span>
+            <span data-birthday-date>December 30, 2026</span>
+            <span aria-hidden="true">✦</span>
+          </p>
+          <h2 id="l7-heading" class="finale-headline">HAPPY BIRTHDAY!</h2>
+          <div class="finale-sister-name" data-sister-name>BHANU MAJJI</div>
+          <p class="finale-sub">
+            You completed the entire quest! Tonight the stars shine brighter just for you.
+          </p>
+          <div class="finale-hero-actions">
+            <button id="btn-launch-fireworks" class="btn btn-primary" type="button">
+              <span aria-hidden="true">🎆</span>
+              <span>Launch Fireworks</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- B. Interactive Birthday Cake -->
+        <div class="finale-section glass-card cake-section">
+          <div class="section-header-center">
+            <span class="level-badge">Make a Birthday Wish</span>
+            <h3>Your Enchanted Birthday Cake</h3>
+            <p>Close your eyes, make your sweetest wish, and blow out the glowing candles!</p>
+          </div>
+
+          <div class="cake-stage">
+            <div id="birthday-cake" class="birthday-cake" aria-label="Birthday cake with 7 glowing candles">
+              <div class="candles-row" id="candles-row">
+                <!-- 7 candles generated cleanly by JS -->
+              </div>
+              <div class="cake-tier cake-tier-top">
+                <div class="frosting-drips"></div>
+                <div class="cake-sprinkles"></div>
+              </div>
+              <div class="cake-tier cake-tier-mid">
+                <div class="frosting-drips"></div>
+                <div class="cake-garland">✦ ♥ ✦ ♥ ✦</div>
+              </div>
+              <div class="cake-tier cake-tier-bottom">
+                <div class="frosting-drips"></div>
+              </div>
+              <div class="cake-plate"></div>
+            </div>
+
+            <div id="cake-wish-banner" class="wish-banner hidden" role="status">
+              ✨ Happy Birthday! May every single wish in your heart bloom into reality! ✨
+            </div>
+
+            <div class="cake-controls">
+              <button id="btn-blow-candles" class="btn btn-primary btn-lg" type="button">
+                <span aria-hidden="true">🌬️</span>
+                <span>Blow Out Candles</span>
+              </button>
+              <button id="btn-relight-candles" class="btn btn-glass hidden" type="button">
+                <span aria-hidden="true">🕯️</span>
+                <span>Relight Candles</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- D. Personal Birthday Letter -->
+        <div class="finale-section glass-card letter-section">
+          <div class="section-header-center">
+            <span class="level-badge">From My Heart To Yours</span>
+            <h3>A Personal Birthday Letter</h3>
+          </div>
+
+          <div class="envelope-stage">
+            <div id="letter-envelope" class="letter-envelope">
+              <div class="envelope-flap"></div>
+              <div class="envelope-seal" aria-hidden="true">💖</div>
+              <div class="envelope-body-front">
+                <p class="envelope-to">For <span class="highlight-sister-name" data-sister-name>BHANU MAJJI</span></p>
+                <button id="btn-open-letter" class="btn btn-primary" type="button">
+                  <span>Open Your Birthday Letter</span>
+                  <span aria-hidden="true">💌</span>
+                </button>
+              </div>
+            </div>
+
+            <article id="birthday-letter-paper" class="letter-paper hidden" aria-label="Birthday Letter">
+              <div class="letter-ornament" aria-hidden="true">❦</div>
+              <div id="birthday-letter-content" class="letter-content"></div>
+              <div class="letter-signature">
+                Forever yours with endless love,<br />
+                <span>Your Family &amp; Biggest Fan</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- E. Final Blessing Message -->
+        <div class="finale-blessing glass-card">
+          <div class="blessing-stars" aria-hidden="true">✨ 💖 ✨</div>
+          <blockquote class="blessing-quote">
+            “You are not just my sister. You are one of the most beautiful blessings in my life. Happy Birthday! I love you always.”
+          </blockquote>
+          <div class="blessing-actions">
+            <button id="btn-complete-finale" class="btn btn-primary" type="button">
+              <span>Save Quest Victory &amp; Return to Map</span>
+              <span aria-hidden="true">👑</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================
+       LIGHTBOX MODAL (LEVEL 1)
+       ===================================================== -->
+  <div
+    id="lightbox-modal"
+    class="modal hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightbox-caption"
+  >
+    <div class="modal-backdrop" data-close-lightbox></div>
+    <div class="lightbox-dialog glass-card">
+      <button
+        id="btn-lightbox-close"
+        class="modal-close-btn"
+        type="button"
+        aria-label="Close photo viewer"
+      >
+        ✕
+      </button>
+      <div class="lightbox-media" id="lightbox-media"></div>
+      <div class="lightbox-footer">
+        <div class="lightbox-meta">
+          <span id="lightbox-counter" class="lightbox-counter">1 / 18</span>
+          <p id="lightbox-caption" class="lightbox-caption"></p>
+        </div>
+        <div class="lightbox-controls">
+          <button id="btn-lightbox-prev" class="btn btn-glass btn-sm" type="button" aria-label="Previous photo">
+            ← Prev
+          </button>
+          <button id="btn-lightbox-slideshow" class="btn btn-secondary btn-sm" type="button" aria-pressed="false">
+            ▶ Slideshow
+          </button>
+          <button id="btn-lightbox-next" class="btn btn-glass btn-sm" type="button" aria-label="Next photo">
+            Next →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       RESET CONFIRMATION MODAL
+       ===================================================== -->
+  <div
+    id="reset-modal"
+    class="modal hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="reset-modal-title"
+  >
+    <div class="modal-backdrop" data-close-reset></div>
+    <div class="confirm-dialog glass-card">
+      <div class="confirm-icon" aria-hidden="true">✨</div>
+      <h3 id="reset-modal-title">Reset Quest Progress?</h3>
+      <p>
+        This will lock Chapters 2–7 again and clear your saved completion badges so you can replay the journey from the beginning.
+      </p>
+      <div class="confirm-actions">
+        <button id="btn-reset-cancel" class="btn btn-glass" type="button">Keep Progress</button>
+        <button id="btn-reset-confirm" class="btn btn-danger" type="button">Yes, Reset Quest</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js?v=8"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="wing" x1="8" y1="10" x2="56" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f9a8d4"/>
+      <stop offset="50%" stop-color="#e879f9"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 32C24 14 6 12 8 28c1.5 11 14 10 24 4z" fill="url(#wing)" opacity="0.92"/>
+  <path d="M32 32C40 14 58 12 56 28c-1.5 11-14 10-24 4z" fill="url(#wing)" opacity="0.92"/>
+  <path d="M32 34C22 36 12 46 18 52c6 6 14-4 14-18z" fill="#c084fc" opacity="0.9"/>
+  <path d="M32 34C42 36 52 46 46 52c-6 6-14-4-14-18z" fill="#c084fc" opacity="0.9"/>
+  <rect x="30.5" y="20" width="3" height="24" rx="1.5" fill="#fef08a"/>
+  <path d="M31 20c-3-5-6-7-8-7M33 20c3-5 6-7 8-7" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>
+</svg>
